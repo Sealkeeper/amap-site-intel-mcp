@@ -148,6 +148,69 @@
       box-shadow: 0 0 8px var(--emerald);
     }
 
+    .pill.video-cta {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(37, 99, 235, 0.28));
+      border-color: rgba(6, 182, 212, 0.55);
+      color: #e0f2fe;
+    }
+
+    .weight-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .weight-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+
+    .weight-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .weight-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .weight-item label strong {
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .weight-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .btn.mini {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
     /* Controls bar */
     .control-panel {
       display: grid;
@@ -557,6 +620,7 @@
       .brand-title h1 { font-size: 15px; }
       .heat-cell .cell-score { font-size: 13px; }
       .heat-cell .cell-tag { display: none; }
+      .weight-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -571,6 +635,7 @@
         </div>
       </div>
       <div class="top-badges">
+        <a class="pill video-cta" href="./demo.html">▶ HD 配音演示视频</a>
         <span class="pill live"><span class="dot"></span>Offline Snapshot Parity</span>
         <span class="pill">4 MCP Tools · JSON-RPC 2.0</span>
         <a class="pill" href="https://github.com/Sealkeeper/amap-site-intel-mcp" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
@@ -699,6 +764,35 @@
             <span>`score_site_viability` 加权诊断</span>
           </div>
           <span id="zoneTagBadge" class="pill">--</span>
+        </div>
+
+        <div class="weight-panel" aria-label="多维选址权重调节">
+          <div class="weight-head">
+            <span>多维选址权重实时调节（自动归一化）</span>
+            <div class="btn-row">
+              <button type="button" class="btn mini" id="presetWeightTraffic">人流优先</button>
+              <button type="button" class="btn mini" id="presetWeightBlueOcean">蓝海低竞品</button>
+              <button type="button" class="btn mini" id="presetWeightDefault">重置默认</button>
+            </div>
+          </div>
+          <div class="weight-grid">
+            <div class="weight-item">
+              <label for="wFoot"><span>商圈人流</span><strong id="wFootVal">35%</strong></label>
+              <input id="wFoot" type="range" min="5" max="60" step="1" value="35" />
+            </div>
+            <div class="weight-item">
+              <label for="wTransit"><span>交通可达</span><strong id="wTransitVal">25%</strong></label>
+              <input id="wTransit" type="range" min="5" max="60" step="1" value="25" />
+            </div>
+            <div class="weight-item">
+              <label for="wHeadroom"><span>竞品空间</span><strong id="wHeadroomVal">20%</strong></label>
+              <input id="wHeadroom" type="range" min="5" max="60" step="1" value="20" />
+            </div>
+            <div class="weight-item">
+              <label for="wRent"><span>租金效益</span><strong id="wRentVal">20%</strong></label>
+              <input id="wRent" type="range" min="5" max="60" step="1" value="20" />
+            </div>
+          </div>
         </div>
 
         <div id="dimBars" class="dim-list"></div>
@@ -941,9 +1035,26 @@
         };
       }
 
-      function scoreSite(lng, lat, category, radiusM = 1000, rentOverride = null, areaSqm = 85) {
+      function normalizeWeights(w) {
+        const raw = w || { foot_traffic: 35, transit_access: 25, competitor_headroom: 20, rent_efficiency: 20 };
+        const f = Math.max(0, Number(raw.foot_traffic ?? 0.35));
+        const t = Math.max(0, Number(raw.transit_access ?? 0.25));
+        const h = Math.max(0, Number(raw.competitor_headroom ?? 0.20));
+        const r = Math.max(0, Number(raw.rent_efficiency ?? 0.20));
+        const sum = f + t + h + r;
+        if (sum <= 1e-12) return { foot_traffic: 0.35, transit_access: 0.25, competitor_headroom: 0.20, rent_efficiency: 0.20 };
+        return {
+          foot_traffic: Math.round((f / sum) * 10000) / 10000,
+          transit_access: Math.round((t / sum) * 10000) / 10000,
+          competitor_headroom: Math.round((h / sum) * 10000) / 10000,
+          rent_efficiency: Math.round((r / sum) * 10000) / 10000
+        };
+      }
+
+      function scoreSite(lng, lat, category, radiusM = 1000, rentOverride = null, areaSqm = 85, weights = null) {
         const obs = resolveObs(lng, lat, category, radiusM);
         const cfg = CATEGORIES[category];
+        const nw = normalizeWeights(weights || state.weights);
         const areaSqkm = Math.max(0.05, Math.PI * (radiusM / 1000) ** 2);
 
         const footDensity = safeDiv(obs.dailyFootfall, areaSqkm, 0);
@@ -961,7 +1072,13 @@
         const rentToRev85 = safeDiv(effRent * 85, estMonthlyRev85, 1);
         const rentScore = clamp(108 - rentToRev85 * 240, 12, 98);
 
-        const overall = Math.round(clamp(footScore * 0.35 + transitScore * 0.25 + headroomScore * 0.20 + rentScore * 0.20, 0, 100) * 10) / 10;
+        const overall = Math.round(clamp(
+          footScore * nw.foot_traffic +
+          transitScore * nw.transit_access +
+          headroomScore * nw.competitor_headroom +
+          rentScore * nw.rent_efficiency,
+          0, 100
+        ) * 10) / 10;
         const grade = overall >= 85 ? "S" : overall >= 75 ? "A" : overall >= 63 ? "B" : overall >= 50 ? "C" : "D";
         const margin = obs.isHub ? 4.1 : Math.round((5.5 + Math.min(6, obs.distKm * 0.25)) * 10) / 10;
 
@@ -1003,6 +1120,7 @@
           district: obs.zone.district,
           overall,
           grade,
+          weights: nw,
           ci: { low: Math.round(clamp(overall - margin, 0, 100) * 10) / 10, high: Math.round(clamp(overall + margin, 0, 100) * 10) / 10, margin },
           dims: {
             foot: Math.round(footScore * 10) / 10,
@@ -1066,6 +1184,12 @@
         selectedRow: 2,
         selectedCol: 2,
         briefFormat: "markdown",
+        weights: {
+          foot_traffic: 35,
+          transit_access: 25,
+          competitor_headroom: 20,
+          rent_efficiency: 20
+        },
         compareList: [
           { name: "广州天河体育西", lng: 113.3215, lat: 23.1317 },
           { name: "深圳南山科技园", lng: 113.9532, lat: 22.5364 },
@@ -1104,10 +1228,10 @@
           `## 1. 四维选址模型拆解`,
           `| 维度 | 得分 | 权重 | 关键观测 |`,
           `| :--- | :---: | :---: | :--- |`,
-          `| 商圈人流 | ${res.dims.foot} | 35% | 日均估测客流 ${res.obs.dailyFootfall.toLocaleString()}，写字楼 ${res.obs.officeBuildings} 栋 |`,
-          `| 交通可达 | ${res.dims.transit} | 25% | 地铁站 ${res.obs.metroStations} 座，公交站 ${res.obs.busStops} 座 |`,
-          `| 竞品空间 | ${res.dims.headroom} | 20% | 竞品 ${res.obs.competitorCount} 家，密度 ${res.compDensity}/km² (饱和度 ${res.satRatio}x) |`,
-          `| 租金效益 | ${res.dims.rent} | 20% | 月租 ¥${res.effRent}/㎡，租售比 ${res.rentToRevPct}% |`,
+          `| 商圈人流 | ${res.dims.foot} | ${(res.weights.foot_traffic * 100).toFixed(1)}% | 日均估测客流 ${res.obs.dailyFootfall.toLocaleString()}，写字楼 ${res.obs.officeBuildings} 栋 |`,
+          `| 交通可达 | ${res.dims.transit} | ${(res.weights.transit_access * 100).toFixed(1)}% | 地铁站 ${res.obs.metroStations} 座，公交站 ${res.obs.busStops} 座 |`,
+          `| 竞品空间 | ${res.dims.headroom} | ${(res.weights.competitor_headroom * 100).toFixed(1)}% | 竞品 ${res.obs.competitorCount} 家，密度 ${res.compDensity}/km² (饱和度 ${res.satRatio}x) |`,
+          `| 租金效益 | ${res.dims.rent} | ${(res.weights.rent_efficiency * 100).toFixed(1)}% | 月租 ¥${res.effRent}/㎡，租售比 ${res.rentToRevPct}% |`,
           ``,
           `## 2. 等时圈可达客群 (${iso.travelMode})`,
           `- 5 分钟：半径 ${iso.rings[0].radiusM}m · 可达客群 ${iso.rings[0].pop.toLocaleString()} 人`,
@@ -1157,9 +1281,11 @@
         if (tool === "tools/list") {
           return { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} };
         }
+        const nw = normalizeWeights(state.weights);
         const argsMap = {
           score_site_viability: {
             lng: coord.lng, lat: coord.lat, category: state.category, radius_m: 1000,
+            weights: nw,
             ...(state.rentOverride ? { monthly_rent_cny_sqm: state.rentOverride } : {})
           },
           compare_competitor_density: {
@@ -1199,8 +1325,8 @@
             const args = req.params?.arguments || {};
             let payload;
             if (name === "score_site_viability") {
-              const r = scoreSite(args.lng, args.lat, args.category || state.category, args.radius_m || 1000, args.monthly_rent_cny_sqm || null, state.storeArea);
-              payload = { tool: name, overall_score: r.overall, grade: r.grade, confidence_interval: r.ci, dimension_scores: r.dims, risk_flags: r.risks };
+              const r = scoreSite(args.lng, args.lat, args.category || state.category, args.radius_m || 1000, args.monthly_rent_cny_sqm || null, state.storeArea, args.weights || state.weights);
+              payload = { tool: name, overall_score: r.overall, grade: r.grade, applied_weights: r.weights, confidence_interval: r.ci, dimension_scores: r.dims, risk_flags: r.risks };
             } else if (name === "compare_competitor_density") {
               const list = (args.candidates || state.compareList).map((c, i) => {
                 const r = scoreSite(c.lng, c.lat, args.category || state.category, args.radius_m || 1000);
@@ -1274,7 +1400,24 @@
             btn.addEventListener("click", () => {
               state.selectedRow = r;
               state.selectedCol = c;
-              renderAll();
+              function setWeights(f, t, h, r) {
+        state.weights = { foot_traffic: f, transit_access: t, competitor_headroom: h, rent_efficiency: r };
+        el("wFoot").value = String(f);
+        el("wTransit").value = String(t);
+        el("wHeadroom").value = String(h);
+        el("wRent").value = String(r);
+        renderAll();
+      }
+
+      el("wFoot").addEventListener("input", (e) => { state.weights.foot_traffic = Number(e.target.value); renderAll(); });
+      el("wTransit").addEventListener("input", (e) => { state.weights.transit_access = Number(e.target.value); renderAll(); });
+      el("wHeadroom").addEventListener("input", (e) => { state.weights.competitor_headroom = Number(e.target.value); renderAll(); });
+      el("wRent").addEventListener("input", (e) => { state.weights.rent_efficiency = Number(e.target.value); renderAll(); });
+      el("presetWeightTraffic").addEventListener("click", () => setWeights(50, 25, 10, 15));
+      el("presetWeightBlueOcean").addEventListener("click", () => setWeights(20, 15, 45, 20));
+      el("presetWeightDefault").addEventListener("click", () => setWeights(35, 25, 20, 20));
+
+      renderAll();
             });
             grid.appendChild(btn);
           }
@@ -1283,12 +1426,18 @@
         // Isochrone Radar
         renderIsoSvg(iso);
 
+        // Sync weight percentage labels
+        el("wFootVal").textContent = `${(res.weights.foot_traffic * 100).toFixed(0)}%`;
+        el("wTransitVal").textContent = `${(res.weights.transit_access * 100).toFixed(0)}%`;
+        el("wHeadroomVal").textContent = `${(res.weights.competitor_headroom * 100).toFixed(0)}%`;
+        el("wRentVal").textContent = `${(res.weights.rent_efficiency * 100).toFixed(0)}%`;
+
         // Dimension bars
         const dims = [
-          { title: "商圈人流 Foot Traffic (35%)", val: res.dims.foot, meta: `日均估测客流 ${res.obs.dailyFootfall.toLocaleString()} · 写字楼 ${res.obs.officeBuildings} 栋 · 住宅 ${res.obs.residentialCommunities} 个` },
-          { title: "交通可达 Transit Access (25%)", val: res.dims.transit, meta: `地铁站 ${res.obs.metroStations} 座 (${zone.metroLines.join("/")}) · 公交站 ${res.obs.busStops} 座` },
-          { title: "竞品空间 Competitor Headroom (20%)", val: res.dims.headroom, meta: `同品类 ${res.obs.competitorCount} 家 · 密度 ${res.compDensity}/km² · 连锁占比 ${(res.obs.chainShare * 100).toFixed(0)}%` },
-          { title: "租金效益 Rent Efficiency (20%)", val: res.dims.rent, meta: `有效月租 ¥${res.effRent}/㎡ (基准 ¥${res.obs.benchmarkRent}) · 估测月营收 ¥${res.monthlyRev.toLocaleString()}` }
+          { title: `商圈人流 Foot Traffic (${(res.weights.foot_traffic * 100).toFixed(0)}%)`, val: res.dims.foot, meta: `日均估测客流 ${res.obs.dailyFootfall.toLocaleString()} · 写字楼 ${res.obs.officeBuildings} 栋 · 住宅 ${res.obs.residentialCommunities} 个` },
+          { title: `交通可达 Transit Access (${(res.weights.transit_access * 100).toFixed(0)}%)`, val: res.dims.transit, meta: `地铁站 ${res.obs.metroStations} 座 (${zone.metroLines.join("/")}) · 公交站 ${res.obs.busStops} 座` },
+          { title: `竞品空间 Competitor Headroom (${(res.weights.competitor_headroom * 100).toFixed(0)}%)`, val: res.dims.headroom, meta: `同品类 ${res.obs.competitorCount} 家 · 密度 ${res.compDensity}/km² · 连锁占比 ${(res.obs.chainShare * 100).toFixed(0)}%` },
+          { title: `租金效益 Rent Efficiency (${(res.weights.rent_efficiency * 100).toFixed(0)}%)`, val: res.dims.rent, meta: `有效月租 ¥${res.effRent}/㎡ (基准 ¥${res.obs.benchmarkRent}) · 估测月营收 ¥${res.monthlyRev.toLocaleString()}` }
         ];
         el("dimBars").innerHTML = dims.map(d => `
           <div class="dim-item">
@@ -1348,7 +1497,24 @@
         state.zoneId = e.target.value;
         state.selectedRow = 2;
         state.selectedCol = 2;
+        function setWeights(f, t, h, r) {
+        state.weights = { foot_traffic: f, transit_access: t, competitor_headroom: h, rent_efficiency: r };
+        el("wFoot").value = String(f);
+        el("wTransit").value = String(t);
+        el("wHeadroom").value = String(h);
+        el("wRent").value = String(r);
         renderAll();
+      }
+
+      el("wFoot").addEventListener("input", (e) => { state.weights.foot_traffic = Number(e.target.value); renderAll(); });
+      el("wTransit").addEventListener("input", (e) => { state.weights.transit_access = Number(e.target.value); renderAll(); });
+      el("wHeadroom").addEventListener("input", (e) => { state.weights.competitor_headroom = Number(e.target.value); renderAll(); });
+      el("wRent").addEventListener("input", (e) => { state.weights.rent_efficiency = Number(e.target.value); renderAll(); });
+      el("presetWeightTraffic").addEventListener("click", () => setWeights(50, 25, 10, 15));
+      el("presetWeightBlueOcean").addEventListener("click", () => setWeights(20, 15, 45, 20));
+      el("presetWeightDefault").addEventListener("click", () => setWeights(35, 25, 20, 20));
+
+      renderAll();
       });
       el("categorySelect").addEventListener("change", (e) => { state.category = e.target.value; renderAll(); });
       el("travelModeSelect").addEventListener("change", (e) => { state.travelMode = e.target.value; renderAll(); });
@@ -1359,7 +1525,24 @@
       el("rentInput").addEventListener("input", (e) => {
         const v = Number(e.target.value);
         state.rentOverride = (e.target.value.trim() && Number.isFinite(v) && v >= 50) ? v : null;
+        function setWeights(f, t, h, r) {
+        state.weights = { foot_traffic: f, transit_access: t, competitor_headroom: h, rent_efficiency: r };
+        el("wFoot").value = String(f);
+        el("wTransit").value = String(t);
+        el("wHeadroom").value = String(h);
+        el("wRent").value = String(r);
         renderAll();
+      }
+
+      el("wFoot").addEventListener("input", (e) => { state.weights.foot_traffic = Number(e.target.value); renderAll(); });
+      el("wTransit").addEventListener("input", (e) => { state.weights.transit_access = Number(e.target.value); renderAll(); });
+      el("wHeadroom").addEventListener("input", (e) => { state.weights.competitor_headroom = Number(e.target.value); renderAll(); });
+      el("wRent").addEventListener("input", (e) => { state.weights.rent_efficiency = Number(e.target.value); renderAll(); });
+      el("presetWeightTraffic").addEventListener("click", () => setWeights(50, 25, 10, 15));
+      el("presetWeightBlueOcean").addEventListener("click", () => setWeights(20, 15, 45, 20));
+      el("presetWeightDefault").addEventListener("click", () => setWeights(35, 25, 20, 20));
+
+      renderAll();
       });
       el("pinCompareBtn").addEventListener("click", () => {
         const zone = ZONES[state.zoneId];
@@ -1368,7 +1551,24 @@
         if (!state.compareList.some(x => x.name === name)) {
           state.compareList.push({ name, lng: coord.lng, lat: coord.lat });
           if (state.compareList.length > 6) state.compareList.shift();
-          renderAll();
+          function setWeights(f, t, h, r) {
+        state.weights = { foot_traffic: f, transit_access: t, competitor_headroom: h, rent_efficiency: r };
+        el("wFoot").value = String(f);
+        el("wTransit").value = String(t);
+        el("wHeadroom").value = String(h);
+        el("wRent").value = String(r);
+        renderAll();
+      }
+
+      el("wFoot").addEventListener("input", (e) => { state.weights.foot_traffic = Number(e.target.value); renderAll(); });
+      el("wTransit").addEventListener("input", (e) => { state.weights.transit_access = Number(e.target.value); renderAll(); });
+      el("wHeadroom").addEventListener("input", (e) => { state.weights.competitor_headroom = Number(e.target.value); renderAll(); });
+      el("wRent").addEventListener("input", (e) => { state.weights.rent_efficiency = Number(e.target.value); renderAll(); });
+      el("presetWeightTraffic").addEventListener("click", () => setWeights(50, 25, 10, 15));
+      el("presetWeightBlueOcean").addEventListener("click", () => setWeights(20, 15, 45, 20));
+      el("presetWeightDefault").addEventListener("click", () => setWeights(35, 25, 20, 20));
+
+      renderAll();
         }
       });
       el("resetCompareBtn").addEventListener("click", () => {
@@ -1377,13 +1577,47 @@
           { name: "深圳南山科技园", lng: 113.9532, lat: 22.5364 },
           { name: "上海静安寺核心", lng: 121.4459, lat: 31.2236 }
         ];
+        function setWeights(f, t, h, r) {
+        state.weights = { foot_traffic: f, transit_access: t, competitor_headroom: h, rent_efficiency: r };
+        el("wFoot").value = String(f);
+        el("wTransit").value = String(t);
+        el("wHeadroom").value = String(h);
+        el("wRent").value = String(r);
         renderAll();
+      }
+
+      el("wFoot").addEventListener("input", (e) => { state.weights.foot_traffic = Number(e.target.value); renderAll(); });
+      el("wTransit").addEventListener("input", (e) => { state.weights.transit_access = Number(e.target.value); renderAll(); });
+      el("wHeadroom").addEventListener("input", (e) => { state.weights.competitor_headroom = Number(e.target.value); renderAll(); });
+      el("wRent").addEventListener("input", (e) => { state.weights.rent_efficiency = Number(e.target.value); renderAll(); });
+      el("presetWeightTraffic").addEventListener("click", () => setWeights(50, 25, 10, 15));
+      el("presetWeightBlueOcean").addEventListener("click", () => setWeights(20, 15, 45, 20));
+      el("presetWeightDefault").addEventListener("click", () => setWeights(35, 25, 20, 20));
+
+      renderAll();
       });
       el("rpcPresetSelect").addEventListener("change", renderAll);
       el("runRpcBtn").addEventListener("click", executeRpcText);
       el("toggleBriefFmtBtn").addEventListener("click", () => {
         state.briefFormat = state.briefFormat === "markdown" ? "json" : "markdown";
+        function setWeights(f, t, h, r) {
+        state.weights = { foot_traffic: f, transit_access: t, competitor_headroom: h, rent_efficiency: r };
+        el("wFoot").value = String(f);
+        el("wTransit").value = String(t);
+        el("wHeadroom").value = String(h);
+        el("wRent").value = String(r);
         renderAll();
+      }
+
+      el("wFoot").addEventListener("input", (e) => { state.weights.foot_traffic = Number(e.target.value); renderAll(); });
+      el("wTransit").addEventListener("input", (e) => { state.weights.transit_access = Number(e.target.value); renderAll(); });
+      el("wHeadroom").addEventListener("input", (e) => { state.weights.competitor_headroom = Number(e.target.value); renderAll(); });
+      el("wRent").addEventListener("input", (e) => { state.weights.rent_efficiency = Number(e.target.value); renderAll(); });
+      el("presetWeightTraffic").addEventListener("click", () => setWeights(50, 25, 10, 15));
+      el("presetWeightBlueOcean").addEventListener("click", () => setWeights(20, 15, 45, 20));
+      el("presetWeightDefault").addEventListener("click", () => setWeights(35, 25, 20, 20));
+
+      renderAll();
       });
       el("copyBriefBtn").addEventListener("click", async () => {
         const text = el("briefPreview").textContent || "";
@@ -1408,6 +1642,23 @@
         a.remove();
         URL.revokeObjectURL(url);
       });
+
+      function setWeights(f, t, h, r) {
+        state.weights = { foot_traffic: f, transit_access: t, competitor_headroom: h, rent_efficiency: r };
+        el("wFoot").value = String(f);
+        el("wTransit").value = String(t);
+        el("wHeadroom").value = String(h);
+        el("wRent").value = String(r);
+        renderAll();
+      }
+
+      el("wFoot").addEventListener("input", (e) => { state.weights.foot_traffic = Number(e.target.value); renderAll(); });
+      el("wTransit").addEventListener("input", (e) => { state.weights.transit_access = Number(e.target.value); renderAll(); });
+      el("wHeadroom").addEventListener("input", (e) => { state.weights.competitor_headroom = Number(e.target.value); renderAll(); });
+      el("wRent").addEventListener("input", (e) => { state.weights.rent_efficiency = Number(e.target.value); renderAll(); });
+      el("presetWeightTraffic").addEventListener("click", () => setWeights(50, 25, 10, 15));
+      el("presetWeightBlueOcean").addEventListener("click", () => setWeights(20, 15, 45, 20));
+      el("presetWeightDefault").addEventListener("click", () => setWeights(35, 25, 20, 20));
 
       renderAll();
     })();

@@ -1,15 +1,27 @@
 # Amap Site Intel MCP (`Sealkeeper/amap-site-intel-mcp`)
 
-[![CI](https://github.com/Sealkeeper/amap-site-intel-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Sealkeeper/amap-site-intel-mcp/actions/workflows/ci.yml)
-[![Live Sandbox](https://img.shields.io/badge/Live_Demo-GitHub_Pages-06b6d4)](https://sealkeeper.github.io/amap-site-intel-mcp/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab)](https://www.python.org/)
-[![Dependencies: Zero](https://img.shields.io/badge/Dependencies-Zero_(Pure_Stdlib)-10b981)](#architecture--双模式架构)
+[![Python 3.10-3.12 CI](https://github.com/Sealkeeper/amap-site-intel-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Sealkeeper/amap-site-intel-mcp/actions/workflows/ci.yml)
+[![Tests: 23/23 Passing](https://img.shields.io/badge/Tests-23%2F23%20Passing-10b981)](https://github.com/Sealkeeper/amap-site-intel-mcp/actions/workflows/ci.yml)
+[![Live Sandbox](https://img.shields.io/badge/Live_Sandbox-GitHub_Pages-06b6d4)](https://sealkeeper.github.io/amap-site-intel-mcp/)
+[![HD Demo Video](https://img.shields.io/badge/Demo_Video-720p_%E4%B8%AD%E6%96%87%E9%85%8D%E9%9F%B3-f59e0b)](https://sealkeeper.github.io/amap-site-intel-mcp/demo.html)
+[![Dependencies: Zero](https://img.shields.io/badge/Dependencies-Zero_(Pure_Stdlib)-3776ab)](#architecture--双模式架构)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **高德空间智能商业选址 MCP Server 与交互式商圈尽调沙盘**  
-> **Zero-Dependency Python 3 Stdio JSON-RPC 2.0 MCP Server for Amap (Gaode) Spatial Intelligence & B2B Commercial Site Selection**
+> **高德空间智能商业选址 MCP Server 与交互式商圈尽调沙盘（纯 Python 3 标准库零依赖 · 高德 Web API v3/v5 Live + 广深沪 6 大商圈离线快照双模式 · 4 大空间智能 MCP 工具）。**
 
-面向连锁餐饮、精品咖啡、24H 即时零售、新能源超充站与健身康体等 B2B 商业选址刚需，打造纯 Python 3 标准库零重依赖的 **MCP (Model Context Protocol)** 服务。开箱支持 **高德 Web 服务 API v3/v5 实况模式（Live Mode）** 与 **广深沪 6 大核心商圈确定性离线快照模式（Deterministic Offline Snapshot Mode）**，并附带可直接在线体验的 [交互式商圈选址沙盘](https://sealkeeper.github.io/amap-site-intel-mcp/)。
+- 🌐 **在线交互式商圈选址沙盘**：https://sealkeeper.github.io/amap-site-intel-mcp/
+- 🎬 **720p HD 中文配音演示视频**：[在线播放页 (`demo.html`)](https://sealkeeper.github.io/amap-site-intel-mcp/demo.html) · [MP4 直链 (`amap_mcp_demo.mp4`)](https://sealkeeper.github.io/amap-site-intel-mcp/amap_mcp_demo.mp4)
+
+### 6 大核心商圈实测评分对比（精品咖啡 · 1km 半径 · 默认四维权重）
+
+| 城市 / 商圈 | 综合分 / 评级 | 日均客流 | 基准月租 | 客流 / 交通 / 竞品空间 / 租金 | 投资结论 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **广州 · 天河体育西** | **90.6 (S)** | 168,000 | ¥520/㎡ | 82.3 / 99.0 / 87.3 / 98.0 | `GO` |
+| **深圳 · 南山科技园高新南** | **90.4 (S)** | 144,000 | ¥440/㎡ | 78.1 / 99.0 / **93.6** / 98.0 | `GO` |
+| **深圳 · 福田 CBD 购物公园** | **90.4 (S)** | 161,000 | ¥560/㎡ | 82.1 / 99.0 / 86.4 / 98.0 | `GO` |
+| **广州 · 珠江新城 CBD** | **88.6 (S)** | 152,000 | ¥610/㎡ | 80.7 / 99.0 / 80.0 / 98.0 | `GO` |
+| **上海 · 陆家嘴金融城** | **87.9 (S)** | 164,000 | ¥780/㎡ | 81.6 / 99.0 / 76.3 / 96.5 | `GO` |
+| **上海 · 静安寺核心商圈** | **86.0 (S)** | **176,000** | ¥740/㎡ | **84.8** / 99.0 / 60.7 / 97.2 | `GO` |
 
 ---
 

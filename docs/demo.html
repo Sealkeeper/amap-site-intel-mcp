@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amap Site Intel MCP · 720p HD 中文配音演示视频</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%23ffffff'%3EAM%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1626;
+      --bg-card: #121c30;
+      --border: #1e2d48;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #06b6d4;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+      background: radial-gradient(circle at 12% 0%, #10203a 0%, var(--bg) 48%);
+      color: var(--text); font-family: var(--sans); line-height: 1.55; min-height: 100vh;
+    }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    header.topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 20px; background: rgba(14, 22, 38, 0.92); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 18px;
+    }
+    .brand h1 { margin: 0 0 4px; font-size: clamp(1.1rem, 2.3vw, 1.5rem); }
+    .brand p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      text-decoration: none; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: linear-gradient(135deg, #0891b2, #2563eb); border-color: transparent; color: #fff; }
+    .btn:hover { border-color: var(--accent); }
+    .player-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 18px;
+    }
+    video {
+      width: 100%; max-width: 100%; aspect-ratio: 16 / 9; display: block;
+      border-radius: 10px; background: #04070e; border: 1px solid var(--border);
+    }
+    .chapters {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px; margin-top: 14px;
+    }
+    .chapter-btn {
+      text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); cursor: pointer; font-family: inherit;
+    }
+    .chapter-btn:hover { border-color: var(--accent); background: #192844; }
+    .chapter-btn .t { font-family: var(--mono); font-size: 0.76rem; color: var(--accent); display: block; }
+    .chapter-btn .l { font-size: 0.82rem; font-weight: 600; }
+    .tools-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    .tool-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; min-width: 0;
+    }
+    .tool-card h3 { margin: 0 0 6px; font-size: 0.86rem; font-family: var(--mono); color: var(--accent); word-break: break-word; }
+    .tool-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+    footer { margin-top: 22px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 860px) {
+      .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Amap Site Intel MCP · 720p HD 中文配音演示</h1>
+        <p>高德空间智能商业选址 MCP Server · 广深沪六大商圈切换、多维权重调节、JSON-RPC 实测与尽调导出</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="./">打开在线选址沙盘</a>
+        <a class="btn" href="./amap_mcp_demo.mp4" download>下载 MP4</a>
+        <a class="btn" href="https://github.com/Sealkeeper/amap-site-intel-mcp" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </div>
+    </header>
+
+    <section class="player-card">
+      <video id="demoVideo" controls playsinline preload="metadata" src="./amap_mcp_demo.mp4">
+        您的浏览器不支持 HTML5 视频播放，请点击上方“下载 MP4”观看。
+      </video>
+      <div class="chapters" aria-label="视频章节导航">
+        <button type="button" class="chapter-btn" data-seek="0"><span class="t">00:00</span><span class="l">高德双模式 MCP 与 6 大商圈沙盘</span></button>
+        <button type="button" class="chapter-btn" data-seek="15"><span class="t">00:15</span><span class="l">商圈切换、微网格点选与等时圈雷达</span></button>
+        <button type="button" class="chapter-btn" data-seek="29"><span class="t">00:29</span><span class="l">多维权重调节与竞品横向对比</span></button>
+        <button type="button" class="chapter-btn" data-seek="44"><span class="t">00:44</span><span class="l">MCP JSON-RPC 2.0 实测与报告导出</span></button>
+      </div>
+    </section>
+
+    <section class="tools-grid">
+      <div class="tool-card">
+        <h3>score_site_viability</h3>
+        <p>四维自定义权重打分、95% 置信区间、单店盈亏平衡与红线风险预警。</p>
+      </div>
+      <div class="tool-card">
+        <h3>compare_competitor_density</h3>
+        <p>1–6 个跨城候选点竞品密度、饱和度倍数、HHI 集中度与机会排名。</p>
+      </div>
+      <div class="tool-card">
+        <h3>compute_isochrone_reach</h3>
+        <p>步行 / 地铁 / 驾车 5/10/15 分钟有效半径、可达客群与 GeoJSON 多边形。</p>
+      </div>
+      <div class="tool-card">
+        <h3>export_site_investment_brief</h3>
+        <p>一键编排投资结论 GO / HOLD 与静态回本周期，导出 Markdown / JSON。</p>
+      </div>
+    </section>
+
+    <footer>
+      Sealkeeper/amap-site-intel-mcp · MIT License · <a href="./">返回交互式商圈选址沙盘</a>
+    </footer>
+  </div>
+  <script>
+    const v = document.getElementById('demoVideo');
+    document.querySelectorAll('[data-seek]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = Number(btn.getAttribute('data-seek')) || 0;
+        v.currentTime = sec;
+        v.play().catch(() => {});
+      });
+    });
+  </script>
+</body>
+</html>
