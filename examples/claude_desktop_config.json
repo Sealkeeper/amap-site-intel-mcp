@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "amap-site-intel": {
+      "command": "python",
+      "args": ["-m", "amap_site_intel"],
+      "env": {
+        "AMAP_API_KEY": ""
+      }
+    }
+  }
+}

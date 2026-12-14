@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify zero-dependency editable install
+        run: python -m pip install --no-deps -e .
+
+      - name: Run full unittest suite
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Smoke test CLI & JSON-RPC 2.0 Stdio handshake
+        run: |
+          python -m amap_site_intel --version
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' | python -m amap_site_intel | grep -q "score_site_viability"
+          python examples/demo_session.py > /dev/null

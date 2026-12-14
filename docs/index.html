@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amap Site Intel MCP · 高德空间智能商业选址沙盘</title>
+  <meta name="description" content="Zero-dependency Amap Spatial Intelligence MCP Server & Interactive B2B Commercial Site Selection Sandbox covering Guangzhou, Shenzhen, and Shanghai." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1626;
+      --bg-card: #121c30;
+      --bg-input: #0a101d;
+      --border: #1e2d48;
+      --border-hi: #2e456e;
+      --text: #e6edf7;
+      --text-muted: #93a4bf;
+      --accent: #06b6d4;
+      --accent-soft: rgba(6, 182, 212, 0.14);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #8b5cf6;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 12% 0%, #10203a 0%, var(--bg) 48%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(14, 22, 38, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+    }
+
+    .brand-title {
+      min-width: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .brand-title p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .top-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .pill.live {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Controls bar */
+    .control-panel {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      max-width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .grade-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .grade-GO { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .grade-CONDITIONAL_GO { background: rgba(6, 182, 212, 0.16); color: #22d3ee; border-color: rgba(6, 182, 212, 0.4); }
+    .grade-HOLD { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+    .grade-NO_GO { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.4); }
+
+    /* Main Workspace Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 5x5 Interactive Spatial Heatmap Grid */
+    .heatmap-wrapper {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1 / 0.88;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      font-family: inherit;
+      min-width: 0;
+    }
+
+    .heat-cell:hover {
+      transform: translateY(-2px);
+      border-color: #fff;
+    }
+
+    .heat-cell.selected {
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.45);
+    }
+
+    .heat-cell .cell-id {
+      font-size: 10px;
+      opacity: 0.85;
+      font-family: var(--font-mono);
+    }
+
+    .heat-cell .cell-score {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .heat-cell .cell-tag {
+      font-size: 10px;
+      opacity: 0.9;
+    }
+
+    /* Isochrone SVG Radar */
+    .iso-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .iso-svg {
+      width: 100%;
+      max-width: 196px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .iso-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .iso-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .iso-row strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    /* Dimension Bars */
+    .dim-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .dim-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dim-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .dim-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1b2840;
+      overflow: hidden;
+    }
+
+    .dim-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+      transition: width 0.25s ease;
+    }
+
+    .dim-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #1a2944;
+      border-color: var(--accent);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #0891b2, #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Comparison Table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Bottom Two-Column: MCP JSON-RPC Console & Investment Brief */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    pre.code-out {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #c7d7f0;
+      max-height: 320px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    textarea.rpc-in {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-height: 128px;
+      resize: vertical;
+    }
+
+    .risk-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .control-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .main-grid { grid-template-columns: minmax(0, 1fr); }
+      .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      .container { padding: 12px 12px 36px; }
+      .control-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .heatmap-wrapper { grid-template-columns: minmax(0, 1fr); }
+      .kpi-value { font-size: 21px; }
+      .brand-title h1 { font-size: 15px; }
+      .heat-cell .cell-score { font-size: 13px; }
+      .heat-cell .cell-tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AM</div>
+        <div class="brand-title">
+          <h1>Amap Site Intel MCP · 高德空间智能商业选址沙盘</h1>
+          <p>Zero-Dependency Stdio JSON-RPC 2.0 MCP Server · 广州 / 深圳 / 上海核心商圈多维选址与尽调引擎</p>
+        </div>
+      </div>
+      <div class="top-badges">
+        <span class="pill live"><span class="dot"></span>Offline Snapshot Parity</span>
+        <span class="pill">4 MCP Tools · JSON-RPC 2.0</span>
+        <a class="pill" href="https://github.com/Sealkeeper/amap-site-intel-mcp" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </div>
+    </header>
+
+    <section class="control-panel" aria-label="选址参数控制台">
+      <div class="field">
+        <label for="zoneSelect">目标商圈 CBD Snapshot</label>
+        <select id="zoneSelect">
+          <option value="gz_tiyuxi">广州 · 天河体育西商圈</option>
+          <option value="gz_zhujiang">广州 · 珠江新城 CBD</option>
+          <option value="sz_kejiyuan">深圳 · 南山科技园高新南</option>
+          <option value="sz_futian">深圳 · 福田 CBD 购物公园</option>
+          <option value="sh_jingan">上海 · 静安寺核心商圈</option>
+          <option value="sh_lujiazui">上海 · 陆家嘴金融城</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="categorySelect">目标业态 Category</label>
+        <select id="categorySelect">
+          <option value="specialty_coffee">精品咖啡 / 现制茶饮</option>
+          <option value="quick_service_food">品质快餐 / 轻食简餐</option>
+          <option value="convenience_retail">24H 便利店 / 即时零售</option>
+          <option value="fitness_wellness">智能健身 / 普拉提康体</option>
+          <option value="ev_charging">超充站 / 新能源补能</option>
+          <option value="pharmacy_clinic">智慧药房 / 轻医美诊所</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="travelModeSelect">等时圈出行方式</label>
+        <select id="travelModeSelect">
+          <option value="walking">步行 Walking (5/10/15m)</option>
+          <option value="transit">地铁公交 Transit (5/10/15m)</option>
+          <option value="driving">驾车 Driving (5/10/15m)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="storeAreaInput">测算面积 (㎡)</label>
+        <input id="storeAreaInput" type="number" min="15" max="2000" step="5" value="85" />
+      </div>
+      <div class="field">
+        <label for="rentInput">月租金覆盖 (¥/㎡·留空用基准)</label>
+        <input id="rentInput" type="number" min="50" max="5000" step="10" placeholder="自动匹配商圈基准" />
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="核心选址指标">
+      <div class="kpi-card">
+        <div class="kpi-label">综合选址评分 & 95% 置信区间</div>
+        <div class="kpi-value">
+          <span id="kpiScore">--</span>
+          <span id="kpiGrade" class="grade-badge">--</span>
+        </div>
+        <div class="kpi-sub" id="kpiCI">95% CI: [--, --]</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">投资决策建议 & 静态回本周期</div>
+        <div class="kpi-value">
+          <span id="kpiDecision" class="grade-badge">--</span>
+          <span id="kpiPayback" style="font-size:16px;font-weight:700;">--</span>
+        </div>
+        <div class="kpi-sub" id="kpiRentRatio">租售比: --% · 月租估算 ¥--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">1km 同品类竞品饱和度</div>
+        <div class="kpi-value">
+          <span id="kpiSatRatio">--</span>
+          <span id="kpiSatStatus" class="grade-badge">--</span>
+        </div>
+        <div class="kpi-sub" id="kpiCompCount">竞品 -- 家 · HHI 集中度 --</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">15 分钟等时圈可达客群</div>
+        <div class="kpi-value">
+          <span id="kpiReachPop">--</span>
+        </div>
+        <div class="kpi-sub" id="kpiReachMeta">有效半径 --m · 覆盖 -- km²</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>交互式 5×5 商圈微网格热力沙盘 & 等时圈雷达</h2>
+            <span id="selectedCoordLabel">点击任意微网格切换候选点位，支持加入横向对比</span>
+          </div>
+          <div class="btn-row">
+            <button id="pinCompareBtn" class="btn primary" type="button">+ 加入当前点位对比</button>
+            <button id="resetCompareBtn" class="btn" type="button">重置三城默认对比</button>
+          </div>
+        </div>
+
+        <div class="heatmap-wrapper">
+          <div id="heatmapGrid" class="heatmap-grid" role="grid" aria-label="商圈5x5微网格评分矩阵"></div>
+          <div class="iso-box">
+            <div style="font-size:12px;font-weight:700;">5 / 10 / 15 分钟等时圈</div>
+            <svg id="isoSvg" class="iso-svg" viewBox="0 0 200 200" aria-label="等时圈覆盖雷达图"></svg>
+            <div id="isoLegend" class="iso-legend"></div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>对比候选点</th>
+                <th>机会分</th>
+                <th>竞品数</th>
+                <th>密度(/km²)</th>
+                <th>饱和度</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>四维选址模型拆解 & 风险预警</h2>
+            <span>`score_site_viability` 加权诊断</span>
+          </div>
+          <span id="zoneTagBadge" class="pill">--</span>
+        </div>
+
+        <div id="dimBars" class="dim-list"></div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#fbbf24;">关键风险与差异化破局建议</div>
+          <ul id="insightsList" class="risk-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>MCP JSON-RPC 2.0 实测控制台</h2>
+            <span>与 Python Stdio Server 协议 100% 一致</span>
+          </div>
+          <div class="btn-row">
+            <select id="rpcPresetSelect" aria-label="选择 MCP 工具预设" style="width:auto;padding:6px 8px;font-size:12px;">
+              <option value="score_site_viability">score_site_viability</option>
+              <option value="compare_competitor_density">compare_competitor_density</option>
+              <option value="compute_isochrone_reach">compute_isochrone_reach</option>
+              <option value="export_site_investment_brief">export_site_investment_brief</option>
+              <option value="tools/list">tools/list</option>
+            </select>
+            <button id="runRpcBtn" class="btn primary" type="button">执行 JSON-RPC</button>
+          </div>
+        </div>
+        <textarea id="rpcRequestInput" class="rpc-in" spellcheck="false" aria-label="JSON-RPC 2.0 请求体"></textarea>
+        <pre id="rpcResponseOutput" class="code-out" aria-live="polite"></pre>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>商业选址投资尽调报告一键导出</h2>
+            <span>`export_site_investment_brief`</span>
+          </div>
+          <div class="btn-row">
+            <button id="toggleBriefFmtBtn" class="btn" type="button">切换 JSON / Markdown</button>
+            <button id="copyBriefBtn" class="btn" type="button">复制报告</button>
+            <button id="downloadBriefBtn" class="btn primary" type="button">下载文件</button>
+          </div>
+        </div>
+        <pre id="briefPreview" class="code-out" style="max-height:466px;"></pre>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>Sealkeeper/amap-site-intel-mcp</strong> · MIT License · Pure Python 3 Stdlib Zero-Dependency MCP Server</div>
+      <div>Live Mode: 配置 <code>AMAP_API_KEY</code> 直连高德 Web 服务 API v3/v5 · Offline Mode: 广深沪 6 大核心商圈确定性快照</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CATEGORIES = {
+        specialty_coffee: {
+          labelZh: "精品咖啡 / 现制茶饮",
+          saturation: 18.0,
+          avgTicket: 28.0,
+          captureRate: 0.014,
+          grossMargin: 0.68,
+          capexSqm: 4200,
+          angles: [
+            "工作日 07:30-09:30 写字楼快取窗，提升高峰出杯效率",
+            "精品手冲+轻烘焙组合，将客单价拉升至 ¥38+",
+            "午后安静商务第三空间与插座覆盖，承接 B2B 洽谈客流"
+          ]
+        },
+        quick_service_food: {
+          labelZh: "品质快餐 / 轻食简餐",
+          saturation: 32.0,
+          avgTicket: 36.0,
+          captureRate: 0.019,
+          grossMargin: 0.58,
+          capexSqm: 4800,
+          angles: [
+            "11:30-13:30 预点自提柜+8分钟出餐，拉高午市翻台率",
+            "高蛋白健身碗 SKU，切入晚间写字楼与健身房人群",
+            "堂食+3km外卖双动线，补齐晚市与周末低谷"
+          ]
+        },
+        convenience_retail: {
+          labelZh: "24H 便利店 / 社区即时零售",
+          saturation: 16.0,
+          avgTicket: 22.0,
+          captureRate: 0.026,
+          grossMargin: 0.34,
+          capexSqm: 3500,
+          angles: [
+            "鲜食热餐与现烤烘焙岛，拉动 45%+ 高毛利结构",
+            "22:00-02:00 夜间即时零售前置仓，承接商圈夜经济",
+            "地铁口早高峰热饮+饭团快捷组合"
+          ]
+        },
+        fitness_wellness: {
+          labelZh: "智能健身 / 普拉提康体",
+          saturation: 8.5,
+          avgTicket: 165.0,
+          captureRate: 0.0045,
+          grossMargin: 0.72,
+          capexSqm: 3900,
+          angles: [
+            "月付/按次灵活会籍，降低写字楼客群决策门槛",
+            "午休 45 分钟肩颈拉伸与体态恢复快捷课",
+            "周末女性普拉提核心与康复专区提升复购"
+          ]
+        },
+        ev_charging: {
+          labelZh: "超充站 / 新能源补能综合体",
+          saturation: 6.0,
+          avgTicket: 44.0,
+          captureRate: 0.011,
+          grossMargin: 0.42,
+          capexSqm: 2800,
+          angles: [
+            "480kW 液冷超充桩，抢占午间网约车与商务车高周转",
+            "20 分钟补能休息室+自助咖啡，叠加非电营收",
+            "夜间动态谷电价，锁定周边住宅新能源车队"
+          ]
+        },
+        pharmacy_clinic: {
+          labelZh: "智慧药房 / 轻医美诊所",
+          saturation: 11.0,
+          avgTicket: 78.0,
+          captureRate: 0.009,
+          grossMargin: 0.48,
+          capexSqm: 4500,
+          angles: [
+            "24H O2O 即时送药，覆盖 3km 住宅与商务酒店",
+            "职场营养补充、助眠与护眼功能健康专区",
+            "慢病复购订阅+快捷在线问诊提升留存"
+          ]
+        }
+      };
+
+      const ZONES = {
+        gz_tiyuxi: {
+          id: "gz_tiyuxi", city: "广州市", district: "天河区", name: "天河体育西商圈",
+          lng: 113.3215, lat: 23.1317, metroLines: ["1号线", "3号线", "APM线"],
+          metro: 5, bus: 28, office: 64, residential: 48, footfall: 168000,
+          workPop: 41000, resPop: 29500, rent: 520, walkTort: 1.18, driveKmh: 21.5, transitKmh: 27.0,
+          weekdayIdx: 1.04, weekendIdx: 1.18, chainShare: 0.62, rating: 4.42,
+          comp: { specialty_coffee: 46, quick_service_food: 92, convenience_retail: 42, fitness_wellness: 19, ev_charging: 11, pharmacy_clinic: 26 }
+        },
+        gz_zhujiang: {
+          id: "gz_zhujiang", city: "广州市", district: "天河区", name: "珠江新城 CBD",
+          lng: 113.3258, lat: 23.1192, metroLines: ["3号线", "5号线", "APM线"],
+          metro: 6, bus: 24, office: 88, residential: 36, footfall: 152000,
+          workPop: 54000, resPop: 22000, rent: 610, walkTort: 1.15, driveKmh: 23.0, transitKmh: 28.5,
+          weekdayIdx: 1.16, weekendIdx: 0.88, chainShare: 0.68, rating: 4.51,
+          comp: { specialty_coffee: 51, quick_service_food: 78, convenience_retail: 34, fitness_wellness: 24, ev_charging: 14, pharmacy_clinic: 18 }
+        },
+        sz_kejiyuan: {
+          id: "sz_kejiyuan", city: "深圳市", district: "南山区", name: "南山科技园高新南",
+          lng: 113.9532, lat: 22.5364, metroLines: ["1号线", "9号线", "13号线"],
+          metro: 4, bus: 31, office: 96, residential: 29, footfall: 144000,
+          workPop: 61000, resPop: 18500, rent: 440, walkTort: 1.22, driveKmh: 24.5, transitKmh: 29.0,
+          weekdayIdx: 1.25, weekendIdx: 0.72, chainShare: 0.71, rating: 4.38,
+          comp: { specialty_coffee: 39, quick_service_food: 84, convenience_retail: 37, fitness_wellness: 16, ev_charging: 22, pharmacy_clinic: 15 }
+        },
+        sz_futian: {
+          id: "sz_futian", city: "深圳市", district: "福田区", name: "福田 CBD 购物公园",
+          lng: 114.0545, lat: 22.5349, metroLines: ["1号线", "2号线", "3号线", "4号线"],
+          metro: 6, bus: 27, office: 82, residential: 38, footfall: 161000,
+          workPop: 52000, resPop: 24000, rent: 560, walkTort: 1.14, driveKmh: 22.0, transitKmh: 30.0,
+          weekdayIdx: 1.12, weekendIdx: 1.09, chainShare: 0.66, rating: 4.49,
+          comp: { specialty_coffee: 44, quick_service_food: 76, convenience_retail: 36, fitness_wellness: 21, ev_charging: 18, pharmacy_clinic: 21 }
+        },
+        sh_jingan: {
+          id: "sh_jingan", city: "上海市", district: "静安区", name: "静安寺核心商圈",
+          lng: 121.4459, lat: 31.2236, metroLines: ["2号线", "7号线", "14号线"],
+          metro: 5, bus: 30, office: 74, residential: 54, footfall: 176000,
+          workPop: 48000, resPop: 34000, rent: 740, walkTort: 1.16, driveKmh: 19.5, transitKmh: 28.0,
+          weekdayIdx: 1.09, weekendIdx: 1.21, chainShare: 0.54, rating: 4.61,
+          comp: { specialty_coffee: 68, quick_service_food: 89, convenience_retail: 45, fitness_wellness: 27, ev_charging: 9, pharmacy_clinic: 24 }
+        },
+        sh_lujiazui: {
+          id: "sh_lujiazui", city: "上海市", district: "浦东新区", name: "陆家嘴金融城",
+          lng: 121.4998, lat: 31.2397, metroLines: ["2号线", "14号线"],
+          metro: 4, bus: 22, office: 94, residential: 26, footfall: 164000,
+          workPop: 64000, resPop: 17500, rent: 780, walkTort: 1.24, driveKmh: 20.5, transitKmh: 29.5,
+          weekdayIdx: 1.22, weekendIdx: 0.94, chainShare: 0.72, rating: 4.55,
+          comp: { specialty_coffee: 59, quick_service_food: 74, convenience_retail: 31, fitness_wellness: 22, ev_charging: 12, pharmacy_clinic: 16 }
+        }
+      };
+
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      function safeDiv(a, b, d = 0) { return Math.abs(b) < 1e-12 ? d : a / b; }
+
+      function haversineKm(lng1, lat1, lng2, lat2) {
+        const R = 6371.0088;
+        const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+        const dp = (lat2 - lat1) * Math.PI / 180, dl = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+      }
+
+      function coordJitter(lng, lat, salt) {
+        const s = `${lng.toFixed(5)}:${lat.toFixed(5)}:${salt}`;
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const unit = ((h >>> 0) % 10000) / 10000;
+        return (unit * 2 - 1) * 0.08;
+      }
+
+      function resolveObs(lng, lat, category, radiusM = 1000) {
+        let best = ZONES.gz_tiyuxi, bestD = Infinity;
+        for (const z of Object.values(ZONES)) {
+          const d = haversineKm(lng, lat, z.lng, z.lat);
+          if (d < bestD) { bestD = d; best = z; }
+        }
+        const decay = Math.exp(-bestD / 4.5);
+        const intensity = 0.42 + 0.58 * decay;
+        const areaScale = Math.pow(radiusM / 1000, 1.72);
+        const jitter = coordJitter(lng, lat, category);
+        const micro = 1 + jitter;
+        return {
+          zone: best,
+          distKm: bestD,
+          isHub: bestD <= 3.5,
+          competitorCount: Math.max(1, Math.round(best.comp[category] * intensity * areaScale * micro)),
+          metroStations: Math.max(0, Math.round(best.metro * intensity * Math.pow(radiusM / 1000, 1.15))),
+          busStops: Math.max(2, Math.round(best.bus * intensity * Math.pow(radiusM / 1000, 1.35))),
+          officeBuildings: Math.max(2, Math.round(best.office * intensity * areaScale)),
+          residentialCommunities: Math.max(3, Math.round(best.residential * (0.55 + 0.45 * decay) * areaScale)),
+          dailyFootfall: Math.max(3000, Math.round(best.footfall * intensity * Math.pow(radiusM / 1000, 1.45) * (1 + jitter * 0.5))),
+          benchmarkRent: Math.round(best.rent * (0.45 + 0.55 * decay) * (1 + jitter * 0.35) * 10) / 10,
+          workPop: Math.round(best.workPop * intensity),
+          resPop: Math.round(best.resPop * (0.55 + 0.45 * decay)),
+          chainShare: clamp(best.chainShare * (0.85 + 0.15 * decay), 0.25, 0.85),
+          avgRating: Math.round(clamp(best.rating - (bestD <= 3.5 ? 0 : 0.12), 3.6, 4.9) * 100) / 100
+        };
+      }
+
+      function scoreSite(lng, lat, category, radiusM = 1000, rentOverride = null, areaSqm = 85) {
+        const obs = resolveObs(lng, lat, category, radiusM);
+        const cfg = CATEGORIES[category];
+        const areaSqkm = Math.max(0.05, Math.PI * (radiusM / 1000) ** 2);
+
+        const footDensity = safeDiv(obs.dailyFootfall, areaSqkm, 0);
+        const footScore = clamp(30 + 70 * (1 - Math.exp(-safeDiv(footDensity, 38000, 0))), 5, 99);
+        const transitScore = clamp(20 + Math.min(80, obs.metroStations * 13.5 + Math.min(obs.busStops, 35) * 1.15), 10, 99);
+        const compDensity = safeDiv(obs.competitorCount, areaSqkm, 0);
+        const satRatio = safeDiv(compDensity, cfg.saturation, 0);
+        const headroomScore = satRatio <= 0.65
+          ? clamp(72 + satRatio * 34, 45, 94)
+          : clamp(94 - (satRatio - 0.65) * 52, 18, 94);
+
+        const effRent = rentOverride && rentOverride > 0 ? rentOverride : obs.benchmarkRent;
+        const estDailyOrders = Math.max(18, Math.round(obs.dailyFootfall * cfg.captureRate * safeDiv(1, 1 + 0.38 * satRatio, 0.5)));
+        const estMonthlyRev85 = estDailyOrders * cfg.avgTicket * 30;
+        const rentToRev85 = safeDiv(effRent * 85, estMonthlyRev85, 1);
+        const rentScore = clamp(108 - rentToRev85 * 240, 12, 98);
+
+        const overall = Math.round(clamp(footScore * 0.35 + transitScore * 0.25 + headroomScore * 0.20 + rentScore * 0.20, 0, 100) * 10) / 10;
+        const grade = overall >= 85 ? "S" : overall >= 75 ? "A" : overall >= 63 ? "B" : overall >= 50 ? "C" : "D";
+        const margin = obs.isHub ? 4.1 : Math.round((5.5 + Math.min(6, obs.distKm * 0.25)) * 10) / 10;
+
+        const satStatus = satRatio < 0.45 ? "under_served" : satRatio <= 0.85 ? "optimal_growth" : satRatio <= 1.15 ? "approaching_cap" : "oversaturated";
+        const midShare = Math.max(0.10, (1 - obs.chainShare) * 0.58);
+        const indieShare = Math.max(0.05, 1 - obs.chainShare - midShare);
+        const sChain = (obs.chainShare / 4) * 100;
+        const sMid = (midShare / 6) * 100;
+        const sIndie = (indieShare / Math.max(1, obs.competitorCount * indieShare)) * 100;
+        const hhi = Math.round(clamp(4 * sChain * sChain + 6 * sMid * sMid + Math.max(1, Math.round(obs.competitorCount * indieShare)) * sIndie * sIndie, 400, 9500));
+
+        const demandFactor = clamp(safeDiv(obs.dailyFootfall, 150000, 0.5), 0.25, 1.25);
+        const oppScore = Math.round(clamp(clamp(100 - Math.max(0, satRatio - 0.55) * 65, 15, 96) * 0.65 + demandFactor * 35, 10, 99) * 10) / 10;
+
+        // Financial sensitivity for chosen storeArea
+        const monthlyRent = effRent * areaSqm;
+        const capex = cfg.capexSqm * areaSqm;
+        const boost = clamp(Math.pow(areaSqm / 85, 0.45), 0.55, 2.6);
+        const monthlyRev = estMonthlyRev85 * boost;
+        const ebitda = monthlyRev * cfg.grossMargin - monthlyRent - (monthlyRev * 0.24 + 26000);
+        const payback = ebitda > 1000 ? Math.round(safeDiv(capex, ebitda, 999) * 10) / 10 : null;
+        const decision = (overall >= 78 && payback !== null && payback <= 20) ? "GO"
+          : (overall >= 66 && payback !== null && payback <= 30) ? "CONDITIONAL_GO"
+          : (overall >= 54 ? "HOLD" : "NO_GO");
+
+        const risks = [];
+        if (satRatio > 1.15) risks.push(`同品类高饱和 (${compDensity.toFixed(1)}/km² vs 阈值 ${cfg.saturation}/km²)，须以细分定位切入`);
+        if (safeDiv(monthlyRent, monthlyRev, 1) > 0.22) risks.push(`租售比偏高 (${(safeDiv(monthlyRent, monthlyRev, 1) * 100).toFixed(1)}%)，建议压缩面积或争取免租期`);
+        if (obs.zone.weekendIdx < 0.85) risks.push("强工作日通勤商圈，周末客流预计回落 25%-35%，需布局外卖/社区引流");
+        if (!risks.length) risks.push("四维均衡且无硬性红线，建议开展早/午/晚高峰人工点流核验");
+
+        return {
+          lng: Number(lng.toFixed(6)),
+          lat: Number(lat.toFixed(6)),
+          category,
+          categoryLabel: cfg.labelZh,
+          zoneName: obs.zone.name,
+          city: obs.zone.city,
+          district: obs.zone.district,
+          overall,
+          grade,
+          ci: { low: Math.round(clamp(overall - margin, 0, 100) * 10) / 10, high: Math.round(clamp(overall + margin, 0, 100) * 10) / 10, margin },
+          dims: {
+            foot: Math.round(footScore * 10) / 10,
+            transit: Math.round(transitScore * 10) / 10,
+            headroom: Math.round(headroomScore * 10) / 10,
+            rent: Math.round(rentScore * 10) / 10
+          },
+          obs,
+          effRent,
+          compDensity: Math.round(compDensity * 100) / 100,
+          satRatio: Math.round(satRatio * 100) / 100,
+          satStatus,
+          hhi,
+          oppScore,
+          decision,
+          monthlyRent: Math.round(monthlyRent),
+          capex: Math.round(capex),
+          monthlyRev: Math.round(monthlyRev),
+          ebitda: Math.round(ebitda),
+          payback,
+          rentToRevPct: Math.round(safeDiv(monthlyRent, monthlyRev, 1) * 1000) / 10,
+          risks,
+          angles: cfg.angles
+        };
+      }
+
+      function computeIsochrone(lng, lat, travelMode) {
+        const obs = resolveObs(lng, lat, "specialty_coffee", 1000);
+        const z = obs.zone;
+        let speed = 4.2, overhead = 0, tort = z.walkTort;
+        if (travelMode === "walking") {
+          speed = safeDiv(4.8, z.walkTort, 4.0) * 0.94;
+        } else if (travelMode === "driving") {
+          speed = z.driveKmh * 0.72;
+          overhead = 1.5;
+          tort = 1.28;
+        } else {
+          speed = z.transitKmh * 1.05;
+          overhead = 3.2;
+          tort = 1.28;
+        }
+        const popBlend = obs.workPop * 0.72 + obs.resPop * 0.35;
+        const rings = [5, 10, 15].map(m => {
+          const net = Math.max(1.2, m - overhead);
+          const r = Math.round(clamp(safeDiv(speed * (1000 / 60) * net, tort, 120), 120, 18000));
+          const area = Math.round(Math.PI * (r / 1000) ** 2 * 1000) / 1000;
+          const decay = safeDiv(1, 1 + 0.14 * Math.max(0, r / 1000 - 1), 0.5);
+          const pop = Math.max(500, Math.round(area * popBlend * decay));
+          return { minutes: m, radiusM: r, areaSqkm: area, pop };
+        });
+        return { travelMode, speedKmh: Math.round(speed * 100) / 100, rings };
+      }
+
+      // UI State
+      const state = {
+        zoneId: "gz_tiyuxi",
+        category: "specialty_coffee",
+        travelMode: "walking",
+        storeArea: 85,
+        rentOverride: null,
+        selectedRow: 2,
+        selectedCol: 2,
+        briefFormat: "markdown",
+        compareList: [
+          { name: "广州天河体育西", lng: 113.3215, lat: 23.1317 },
+          { name: "深圳南山科技园", lng: 113.9532, lat: 22.5364 },
+          { name: "上海静安寺核心", lng: 121.4459, lat: 31.2236 }
+        ]
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function cellCoord(zone, r, c) {
+        // 5x5 grid spaced ~350m per cell around CBD centroid
+        const dLng = (c - 2) * 0.0036;
+        const dLat = (2 - r) * 0.0031;
+        return { lng: Number((zone.lng + dLng).toFixed(6)), lat: Number((zone.lat + dLat).toFixed(6)) };
+      }
+
+      function heatColor(score) {
+        if (score >= 84) return "linear-gradient(135deg, #059669, #0d9488)";
+        if (score >= 75) return "linear-gradient(135deg, #0284c7, #0891b2)";
+        if (score >= 66) return "linear-gradient(135deg, #4f46e5, #2563eb)";
+        if (score >= 56) return "linear-gradient(135deg, #b45309, #d97706)";
+        return "linear-gradient(135deg, #be123c, #9f1239)";
+      }
+
+      function buildMarkdownBrief(res, iso, label) {
+        const paybackStr = res.payback !== null ? `${res.payback} 个月` : "回本周期 > 36 个月（需压降租金）";
+        return [
+          `# 商业选址投资尽调报告：${label}`,
+          ``,
+          `- **数据模式**: \`offline_snapshot\` (配置 \`AMAP_API_KEY\` 自动切换高德 Live API v3/v5)`,
+          `- **选址坐标**: \`${res.lng}, ${res.lat}\` (${res.city} · ${res.zoneName})`,
+          `- **业态品类**: ${res.categoryLabel} (\`${res.category}\`)`,
+          `- **综合评分**: **${res.overall} / 100 (Grade ${res.grade})**，95% 置信区间 \`[${res.ci.low}, ${res.ci.high}]\``,
+          `- **投资建议结论**: **\`${res.decision}\`**`,
+          ``,
+          `## 1. 四维选址模型拆解`,
+          `| 维度 | 得分 | 权重 | 关键观测 |`,
+          `| :--- | :---: | :---: | :--- |`,
+          `| 商圈人流 | ${res.dims.foot} | 35% | 日均估测客流 ${res.obs.dailyFootfall.toLocaleString()}，写字楼 ${res.obs.officeBuildings} 栋 |`,
+          `| 交通可达 | ${res.dims.transit} | 25% | 地铁站 ${res.obs.metroStations} 座，公交站 ${res.obs.busStops} 座 |`,
+          `| 竞品空间 | ${res.dims.headroom} | 20% | 竞品 ${res.obs.competitorCount} 家，密度 ${res.compDensity}/km² (饱和度 ${res.satRatio}x) |`,
+          `| 租金效益 | ${res.dims.rent} | 20% | 月租 ¥${res.effRent}/㎡，租售比 ${res.rentToRevPct}% |`,
+          ``,
+          `## 2. 等时圈可达客群 (${iso.travelMode})`,
+          `- 5 分钟：半径 ${iso.rings[0].radiusM}m · 可达客群 ${iso.rings[0].pop.toLocaleString()} 人`,
+          `- 10 分钟：半径 ${iso.rings[1].radiusM}m · 可达客群 ${iso.rings[1].pop.toLocaleString()} 人`,
+          `- 15 分钟：半径 ${iso.rings[2].radiusM}m · 可达客群 ${iso.rings[2].pop.toLocaleString()} 人`,
+          ``,
+          `## 3. 单店财务敏感性 (${state.storeArea} ㎡)`,
+          `- 月租金：¥${res.monthlyRent.toLocaleString()} | 初期 CAPEX：¥${res.capex.toLocaleString()}`,
+          `- 估测月营收：¥${res.monthlyRev.toLocaleString()} | 估测月 EBITDA：¥${res.ebitda.toLocaleString()}`,
+          `- 静态回本周期：${paybackStr}`,
+          ``,
+          `## 4. 风险预警与差异化破局`,
+          ...res.risks.map(r => `- **[风险]** ${r}`),
+          ...res.angles.slice(0, 2).map(a => `- **[机会]** ${a}`)
+        ].join("\n");
+      }
+
+      function renderIsoSvg(iso) {
+        const svg = el("isoSvg");
+        const colors = ["#06b6d4", "#3b82f6", "#8b5cf6"];
+        const radii = [28, 56, 84];
+        let html = `
+          <line x1="100" y1="8" x2="100" y2="192" stroke="#1e2d48" stroke-dasharray="3 3" />
+          <line x1="8" y1="100" x2="192" y2="100" stroke="#1e2d48" stroke-dasharray="3 3" />
+        `;
+        for (let i = 2; i >= 0; i--) {
+          const pts = [];
+          for (let k = 0; k < 8; k++) {
+            const ang = (k * 45) * Math.PI / 180;
+            const r = radii[i] * (k % 2 === 0 ? 1 : 0.91);
+            pts.push(`${(100 + Math.cos(ang) * r).toFixed(1)},${(100 + Math.sin(ang) * r).toFixed(1)}`);
+          }
+          html += `<polygon points="${pts.join(" ")}" fill="${colors[i]}" fill-opacity="0.14" stroke="${colors[i]}" stroke-width="1.6" />`;
+        }
+        html += `<circle cx="100" cy="100" r="4.5" fill="#fff" stroke="#06b6d4" stroke-width="2" />`;
+        svg.innerHTML = html;
+
+        el("isoLegend").innerHTML = iso.rings.map((ring, i) => `
+          <div class="iso-row">
+            <span><span style="color:${colors[i]};">●</span> ${ring.minutes}m (${ring.radiusM}m)</span>
+            <strong>${ring.pop.toLocaleString()} 人</strong>
+          </div>
+        `).join("");
+      }
+
+      function buildRpcTemplate(tool, coord, label) {
+        if (tool === "tools/list") {
+          return { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} };
+        }
+        const argsMap = {
+          score_site_viability: {
+            lng: coord.lng, lat: coord.lat, category: state.category, radius_m: 1000,
+            ...(state.rentOverride ? { monthly_rent_cny_sqm: state.rentOverride } : {})
+          },
+          compare_competitor_density: {
+            category: state.category, radius_m: 1000, candidates: state.compareList
+          },
+          compute_isochrone_reach: {
+            lng: coord.lng, lat: coord.lat, travel_mode: state.travelMode, minutes: [5, 10, 15], time_of_day: "weekday_peak"
+          },
+          export_site_investment_brief: {
+            lng: coord.lng, lat: coord.lat, category: state.category, site_name: label, store_area_sqm: state.storeArea, format: "both"
+          }
+        };
+        return { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: argsMap[tool] } };
+      }
+
+      function executeRpcText() {
+        const out = el("rpcResponseOutput");
+        try {
+          const req = JSON.parse(el("rpcRequestInput").value);
+          if (req.jsonrpc !== "2.0") throw new Error("jsonrpc must be '2.0'");
+          if (req.method === "tools/list") {
+            out.textContent = JSON.stringify({
+              jsonrpc: "2.0", id: req.id ?? 1,
+              result: {
+                tools: [
+                  "score_site_viability",
+                  "compare_competitor_density",
+                  "compute_isochrone_reach",
+                  "export_site_investment_brief"
+                ].map(n => ({ name: n, transport: "stdio-jsonrpc-2.0" }))
+              }
+            }, null, 2);
+            return;
+          }
+          if (req.method === "tools/call") {
+            const name = req.params?.name;
+            const args = req.params?.arguments || {};
+            let payload;
+            if (name === "score_site_viability") {
+              const r = scoreSite(args.lng, args.lat, args.category || state.category, args.radius_m || 1000, args.monthly_rent_cny_sqm || null, state.storeArea);
+              payload = { tool: name, overall_score: r.overall, grade: r.grade, confidence_interval: r.ci, dimension_scores: r.dims, risk_flags: r.risks };
+            } else if (name === "compare_competitor_density") {
+              const list = (args.candidates || state.compareList).map((c, i) => {
+                const r = scoreSite(c.lng, c.lat, args.category || state.category, args.radius_m || 1000);
+                return { site_id: `site_${i + 1}`, name: c.name, opportunity_score: r.oppScore, direct_competitor_count: r.obs.competitorCount, density_per_sqkm: r.compDensity, saturation_ratio: r.satRatio, saturation_status: r.satStatus };
+              }).sort((a, b) => b.opportunity_score - a.opportunity_score);
+              payload = { tool: name, sites_evaluated: list.length, ranking: list };
+            } else if (name === "compute_isochrone_reach") {
+              payload = { tool: name, ...computeIsochrone(args.lng, args.lat, args.travel_mode || "walking") };
+            } else if (name === "export_site_investment_brief") {
+              const r = scoreSite(args.lng, args.lat, args.category || state.category, args.radius_m || 1000, args.monthly_rent_cny_sqm || null, args.store_area_sqm || 85);
+              const iso = computeIsochrone(args.lng, args.lat, "walking");
+              payload = { tool: name, site_name: args.site_name || r.zoneName, decision: r.decision, overall_score: r.overall, grade: r.grade, payback_months: r.payback, rings: iso.rings };
+            } else {
+              throw new Error(`Unknown tool: ${name}`);
+            }
+            out.textContent = JSON.stringify({ jsonrpc: "2.0", id: req.id ?? 1, result: { isError: false, structuredContent: payload } }, null, 2);
+            return;
+          }
+          throw new Error(`Unsupported method: ${req.method}`);
+        } catch (err) {
+          out.textContent = JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32602, message: String(err.message || err) } }, null, 2);
+        }
+      }
+
+      function renderAll() {
+        const zone = ZONES[state.zoneId];
+        const coord = cellCoord(zone, state.selectedRow, state.selectedCol);
+        const gridLabel = `${zone.name} · R${state.selectedRow + 1}C${state.selectedCol + 1}`;
+        const res = scoreSite(coord.lng, coord.lat, state.category, 1000, state.rentOverride, state.storeArea);
+        const iso = computeIsochrone(coord.lng, coord.lat, state.travelMode);
+
+        // KPIs
+        el("kpiScore").textContent = res.overall.toFixed(1);
+        el("kpiGrade").textContent = `Grade ${res.grade}`;
+        el("kpiCI").textContent = `95% CI: [${res.ci.low}, ${res.ci.high}] (±${res.ci.margin})`;
+
+        const decEl = el("kpiDecision");
+        decEl.textContent = res.decision;
+        decEl.className = `grade-badge grade-${res.decision}`;
+        el("kpiPayback").textContent = res.payback !== null ? `${res.payback} 个月回本` : ">36 个月";
+        el("kpiRentRatio").textContent = `租售比 ${res.rentToRevPct}% · 月租 ¥${res.monthlyRent.toLocaleString()}`;
+
+        el("kpiSatRatio").textContent = `${res.satRatio}x`;
+        el("kpiSatStatus").textContent = res.satStatus;
+        el("kpiCompCount").textContent = `竞品 ${res.obs.competitorCount} 家 · HHI ${res.hhi}`;
+
+        const r15 = iso.rings[2];
+        el("kpiReachPop").textContent = r15.pop.toLocaleString();
+        el("kpiReachMeta").textContent = `有效半径 ${r15.radiusM}m · 覆盖 ${r15.areaSqkm} km² (${iso.speedKmh} km/h)`;
+
+        el("selectedCoordLabel").textContent = `当前选中：${gridLabel} (${coord.lng}, ${coord.lat})`;
+        el("zoneTagBadge").textContent = `${res.city} · ${res.district}`;
+
+        // 5x5 Heatmap Grid
+        const grid = el("heatmapGrid");
+        grid.innerHTML = "";
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const pt = cellCoord(zone, r, c);
+            const cellRes = scoreSite(pt.lng, pt.lat, state.category, 1000, state.rentOverride, state.storeArea);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `heat-cell${r === state.selectedRow && c === state.selectedCol ? " selected" : ""}`;
+            btn.style.background = heatColor(cellRes.overall);
+            btn.setAttribute("aria-label", `网格 R${r + 1}C${c + 1} 评分 ${cellRes.overall}`);
+            btn.innerHTML = `
+              <span class="cell-id">R${r + 1}C${c + 1}</span>
+              <span class="cell-score">${cellRes.overall.toFixed(1)}</span>
+              <span class="cell-tag">${cellRes.grade} · ${cellRes.satRatio}x</span>
+            `;
+            btn.addEventListener("click", () => {
+              state.selectedRow = r;
+              state.selectedCol = c;
+              renderAll();
+            });
+            grid.appendChild(btn);
+          }
+        }
+
+        // Isochrone Radar
+        renderIsoSvg(iso);
+
+        // Dimension bars
+        const dims = [
+          { title: "商圈人流 Foot Traffic (35%)", val: res.dims.foot, meta: `日均估测客流 ${res.obs.dailyFootfall.toLocaleString()} · 写字楼 ${res.obs.officeBuildings} 栋 · 住宅 ${res.obs.residentialCommunities} 个` },
+          { title: "交通可达 Transit Access (25%)", val: res.dims.transit, meta: `地铁站 ${res.obs.metroStations} 座 (${zone.metroLines.join("/")}) · 公交站 ${res.obs.busStops} 座` },
+          { title: "竞品空间 Competitor Headroom (20%)", val: res.dims.headroom, meta: `同品类 ${res.obs.competitorCount} 家 · 密度 ${res.compDensity}/km² · 连锁占比 ${(res.obs.chainShare * 100).toFixed(0)}%` },
+          { title: "租金效益 Rent Efficiency (20%)", val: res.dims.rent, meta: `有效月租 ¥${res.effRent}/㎡ (基准 ¥${res.obs.benchmarkRent}) · 估测月营收 ¥${res.monthlyRev.toLocaleString()}` }
+        ];
+        el("dimBars").innerHTML = dims.map(d => `
+          <div class="dim-item">
+            <div class="dim-head"><span>${d.title}</span><strong>${d.val.toFixed(1)} / 100</strong></div>
+            <div class="dim-bar-track"><div class="dim-bar-fill" style="width:${clamp(d.val, 4, 100)}%"></div></div>
+            <div class="dim-meta">${d.meta}</div>
+          </div>
+        `).join("");
+
+        // Insights
+        el("insightsList").innerHTML = [
+          ...res.risks.map(x => `<li><strong>[风险]</strong> ${x}</li>`),
+          ...res.angles.slice(0, 2).map(x => `<li><strong>[破局]</strong> ${x}</li>`)
+        ].join("");
+
+        // Comparison Table
+        const ranked = state.compareList.map(item => {
+          const r = scoreSite(item.lng, item.lat, state.category, 1000, state.rentOverride, state.storeArea);
+          return { ...item, r };
+        }).sort((a, b) => b.r.oppScore - a.r.oppScore);
+
+        el("compareTableBody").innerHTML = ranked.map((row, idx) => `
+          <tr>
+            <td><strong>#${idx + 1}</strong></td>
+            <td>${row.name}</td>
+            <td><strong>${row.r.oppScore}</strong></td>
+            <td>${row.r.obs.competitorCount}</td>
+            <td>${row.r.compDensity}</td>
+            <td>${row.r.satRatio}x</td>
+            <td><span class="grade-badge">${row.r.satStatus}</span></td>
+          </tr>
+        `).join("");
+
+        // Sync RPC Console & Brief
+        const presetTool = el("rpcPresetSelect").value;
+        el("rpcRequestInput").value = JSON.stringify(buildRpcTemplate(presetTool, coord, gridLabel), null, 2);
+        executeRpcText();
+
+        const briefMd = buildMarkdownBrief(res, iso, gridLabel);
+        const briefJson = JSON.stringify({
+          site_name: gridLabel, decision: res.decision, overall_score: res.overall,
+          grade: res.grade, confidence_interval: res.ci, dimensions: res.dims,
+          financial_sensitivity: {
+            store_area_sqm: state.storeArea, monthly_rent_cny: res.monthlyRent,
+            capex_cny: res.capex, monthly_revenue_cny: res.monthlyRev,
+            monthly_ebitda_cny: res.ebitda, payback_months: res.payback
+          },
+          isochrone_rings: iso.rings
+        }, null, 2);
+        el("briefPreview").textContent = state.briefFormat === "markdown" ? briefMd : briefJson;
+        el("briefPreview").dataset.md = briefMd;
+        el("briefPreview").dataset.json = briefJson;
+      }
+
+      // Event bindings
+      el("zoneSelect").addEventListener("change", (e) => {
+        state.zoneId = e.target.value;
+        state.selectedRow = 2;
+        state.selectedCol = 2;
+        renderAll();
+      });
+      el("categorySelect").addEventListener("change", (e) => { state.category = e.target.value; renderAll(); });
+      el("travelModeSelect").addEventListener("change", (e) => { state.travelMode = e.target.value; renderAll(); });
+      el("storeAreaInput").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 15 && v <= 2000) { state.storeArea = v; renderAll(); }
+      });
+      el("rentInput").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        state.rentOverride = (e.target.value.trim() && Number.isFinite(v) && v >= 50) ? v : null;
+        renderAll();
+      });
+      el("pinCompareBtn").addEventListener("click", () => {
+        const zone = ZONES[state.zoneId];
+        const coord = cellCoord(zone, state.selectedRow, state.selectedCol);
+        const name = `${zone.name}-R${state.selectedRow + 1}C${state.selectedCol + 1}`;
+        if (!state.compareList.some(x => x.name === name)) {
+          state.compareList.push({ name, lng: coord.lng, lat: coord.lat });
+          if (state.compareList.length > 6) state.compareList.shift();
+          renderAll();
+        }
+      });
+      el("resetCompareBtn").addEventListener("click", () => {
+        state.compareList = [
+          { name: "广州天河体育西", lng: 113.3215, lat: 23.1317 },
+          { name: "深圳南山科技园", lng: 113.9532, lat: 22.5364 },
+          { name: "上海静安寺核心", lng: 121.4459, lat: 31.2236 }
+        ];
+        renderAll();
+      });
+      el("rpcPresetSelect").addEventListener("change", renderAll);
+      el("runRpcBtn").addEventListener("click", executeRpcText);
+      el("toggleBriefFmtBtn").addEventListener("click", () => {
+        state.briefFormat = state.briefFormat === "markdown" ? "json" : "markdown";
+        renderAll();
+      });
+      el("copyBriefBtn").addEventListener("click", async () => {
+        const text = el("briefPreview").textContent || "";
+        try {
+          if (navigator.clipboard) await navigator.clipboard.writeText(text);
+          el("copyBriefBtn").textContent = "已复制 ✓";
+          setTimeout(() => { el("copyBriefBtn").textContent = "复制报告"; }, 1400);
+        } catch (_) {
+          el("copyBriefBtn").textContent = "请手动复制";
+        }
+      });
+      el("downloadBriefBtn").addEventListener("click", () => {
+        const isMd = state.briefFormat === "markdown";
+        const content = isMd ? el("briefPreview").dataset.md : el("briefPreview").dataset.json;
+        const blob = new Blob([content || ""], { type: isMd ? "text/markdown;charset=utf-8" : "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `amap-site-brief-${state.zoneId}.${isMd ? "md" : "json"}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
